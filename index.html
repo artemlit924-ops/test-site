@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light" data-paused="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вебстенд CSS/JS-анімацій</title>
+  <style>
+    /* ==========================================================================
+       1. CSS Custom Properties (дизайн-токени та змінні анімацій)
+       ========================================================================== */
+    :root {
+      /* Світла тема (за замовчуванням) */
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #eef1f5;
+      --text: #14171c;
+      --text-muted: #5a6472;
+      --border: #dce1e8;
+
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.14);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.14);
+
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 10px 24px rgba(16, 24, 40, 0.08);
+      --radius: 14px;
+      --radius-sm: 8px;
+
+      /* Криві Безьє та тривалості */
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+      --dur-fast: 180ms;
+      --dur-base: 360ms;
+      --dur-slow: 900ms;
+
+      /* Глобальний стан відтворення @keyframes */
+      --anim-state: running;
+      --keyframe-speed: 1;
+    }
+
+    /* Темна тема через атрибут data-theme */
+    :root[data-theme="dark"] {
+      --bg: #0e1116;
+      --surface: #161b22;
+      --surface-subtle: #1f2630;
+      --text: #edf2f7;
+      --text-muted: #93a0b2;
+      --border: #2a3340;
+
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Глобальна пауза для CSS @keyframes */
+    :root[data-paused="true"] {
+      --anim-state: paused;
+    }
+
+    /* ==========================================================================
+       2. Базові стилі та семантичний каркас (CSS Grid Layout)
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      color: var(--text);
+      background-color: var(--bg);
+      transition:
+        background-color var(--dur-base) var(--ease-standard),
+        color var(--dur-base) var(--ease-standard);
+    }
+
+    .container {
+      width: min(1080px, 100% - 2rem);
+      margin-inline: auto;
+    }
+
+    /* Хедер */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface);
+      transition:
+        background-color var(--dur-base) var(--ease-standard),
+        border-color var(--dur-base) var(--ease-standard);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 1.125rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0.2rem 0 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    /* Кнопки керування */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.85rem;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 550;
+      color: var(--text);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition:
+        transform var(--dur-fast) var(--ease-out-expo),
+        background-color var(--dur-fast) var(--ease-standard),
+        border-color var(--dur-fast) var(--ease-standard),
+        color var(--dur-fast) var(--ease-standard);
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn--primary {
+      color: #ffffff;
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn--primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn[aria-pressed="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Бейдж статусу prefers-reduced-motion */
+    .motion-pill {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.75rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    .motion-pill[data-reduced="true"] {
+      color: var(--warn);
+      background-color: var(--warn-soft);
+      border-color: var(--warn);
+    }
+
+    /* Основна адаптивна сітка карток (CSS Grid) */
+    main {
+      padding-block: 2rem;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      transition:
+        background-color var(--dur-base) var(--ease-standard),
+        border-color var(--dur-base) var(--ease-standard),
+        box-shadow var(--dur-base) var(--ease-out-expo),
+        transform var(--dur-base) var(--ease-out-expo);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+    }
+
+    .card-head p {
+      margin: 0.25rem 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      flex-shrink: 0;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background-color: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .stage {
+      position: relative;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition:
+        background-color var(--dur-base) var(--ease-standard),
+        border-color var(--dur-base) var(--ease-standard);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       3. Демо 1: Порівняння cubic-bezier (CSS Transitions)
+       ========================================================================== */
+    .bezier-tracks {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .track-row {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .track-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .track-rail {
+      position: relative;
+      height: 28px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px;
+    }
+
+    .puck {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      transform: translateX(0);
+    }
+
+    .puck--linear {
+      background-color: var(--text-muted);
+      transition: transform var(--dur-slow) linear;
+    }
+
+    .puck--expo {
+      transition: transform var(--dur-slow) var(--ease-out-expo);
+    }
+
+    .puck--overshoot {
+      background-color: var(--success);
+      transition: transform var(--dur-slow) var(--ease-overshoot);
+    }
+
+    /* Активний стан пересуває маркери в кінець доріжки */
+    .stage[data-race="end"] .puck {
+      transform: translateX(calc(100cqi - 20px));
+    }
+
+    /* Контейнерний запит для точного ходу маркера без JS-вимірювань */
+    .track-rail {
+      container-type: inline-size;
+    }
+
+    /* ==========================================================================
+       4. Демо 2: Циклічні @keyframes
+       ========================================================================== */
+    @keyframes orbit-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.72);
+        opacity: 0.85;
+      }
+      70% {
+        transform: scale(1.32);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.32);
+        opacity: 0;
+      }
+    }
+
+    .orbit-stage {
+      min-height: 132px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orbit-box {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orbit-pulse {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      animation: pulse-ring calc(2s / var(--keyframe-speed)) var(--ease-out-expo) infinite;
+      animation-play-state: var(--anim-state);
+    }
+
+    .orbit-ring {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px dashed var(--border);
+      animation: orbit-spin calc(3.2s / var(--keyframe-speed)) linear infinite;
+      animation-play-state: var(--anim-state);
+    }
+
+    .orbit-dot {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      border-radius: 50%;
+      background-color: var(--accent);
+    }
+
+    .orbit-core {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: var(--text);
+    }
+
+    /* ==========================================================================
+       5. Демо 3: Плавні переходи станів (State Transitions)
+       ========================================================================== */
+    .state-box {
+      display: grid;
+      gap: 0.75rem;
+      padding: 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      transition:
+        border-color var(--dur-base) var(--ease-standard),
+        background-color var(--dur-base) var(--ease-standard),
+        transform var(--dur-base) var(--ease-overshoot),
+        box-shadow var(--dur-base) var(--ease-out-expo);
+    }
+
+    .state-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background-color: var(--surface-subtle);
+      color: var(--text-muted);
+      transition:
+        background-color var(--dur-base) var(--ease-standard),
+        color var(--dur-base) var(--ease-standard);
+    }
+
+    .state-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: currentColor;
+      transition: transform var(--dur-base) var(--ease-overshoot);
+    }
+
+    .state-meter {
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .state-meter-fill {
+      height: 100%;
+      width: 22%;
+      border-radius: inherit;
+      background-color: var(--text-muted);
+      transition:
+        width var(--dur-base) var(--ease-out-expo),
+        background-color var(--dur-base) var(--ease-standard);
+    }
+
+    .state-box[data-state="active"] {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .state-box[data-state="active"] .state-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .state-box[data-state="active"] .state-dot {
+      transform: scale(1.25);
+    }
+
+    .state-box[data-state="active"] .state-meter-fill {
+      width: 64%;
+      background-color: var(--accent);
+    }
+
+    .state-box[data-state="done"] {
+      border-color: var(--success);
+      transform: translateY(0);
+    }
+
+    .state-box[data-state="done"] .state-badge {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .state-box[data-state="done"] .state-meter-fill {
+      width: 100%;
+      background-color: var(--success);
+    }
+
+    /* ==========================================================================
+       6. Демо 4: JS-анімація (requestAnimationFrame + Web Animations API)
+       ========================================================================== */
+    .js-stage {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .js-track {
+      position: relative;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding-inline: 6px;
+      container-type: inline-size;
+    }
+
+    .js-runner {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--accent);
+      will-change: transform;
+    }
+
+    .js-readout {
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       7. Футер і кутовий лог подій (останні 5 дій)
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+      padding-block: 1.125rem 5.5rem; /* Запас знизу, щоб лог не перекривав текст */
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      transition:
+        background-color var(--dur-base) var(--ease-standard),
+        border-color var(--dur-base) var(--ease-standard);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    @keyframes log-enter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .event-log {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 20;
+      width: min(330px, calc(100vw - 2rem));
+      padding: 0.75rem 0.9rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      transition:
+        background-color var(--dur-base) var(--ease-standard),
+        border-color var(--dur-base) var(--ease-standard);
+    }
+
+    .event-log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .event-log-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.3rem;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .event-log-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.25rem 0.4rem;
+      border-radius: 6px;
+      background-color: var(--surface-subtle);
+      animation: log-enter var(--dur-fast) var(--ease-out-expo);
+    }
+
+    .event-log-msg {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .event-log-time {
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       8. Підтримка prefers-reduced-motion (доступність руху)
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>Вебстенд CSS/JS-анімацій</h1>
+        <p>Мінімалістичне середовище перевірки без зовнішніх бібліотек</p>
+      </div>
+
+      <div class="header-controls">
+        <span id="reduced-motion-status" class="motion-pill" data-reduced="false">
+          reduced-motion: off
+        </span>
+
+        <button
+          id="toggle-motion"
+          class="btn"
+          type="button"
+          aria-pressed="false"
+        >
+          Пауза анімацій
+        </button>
+
+        <button
+          id="toggle-theme"
+          class="btn"
+          type="button"
+          aria-pressed="false"
+        >
+          Темна тема
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="demo-grid" aria-label="Демонстраційні картки анімацій">
+      <!-- Картка 1: cubic-bezier -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>1. Криві cubic-bezier</h2>
+            <p>Порівняння лінійного руху та власних функцій часу</p>
+          </div>
+          <span class="tag">transition</span>
+        </div>
+
+        <div id="bezier-stage" class="stage" data-race="start">
+          <div class="bezier-tracks">
+            <div class="track-row">
+              <div class="track-label">
+                <span>linear</span>
+                <span>рівномірно</span>
+              </div>
+              <div class="track-rail">
+                <div class="puck puck--linear"></div>
+              </div>
+            </div>
+
+            <div class="track-row">
+              <div class="track-label">
+                <span>expo-out</span>
+                <span>0.22, 1, 0.36, 1</span>
+              </div>
+              <div class="track-rail">
+                <div class="puck puck--expo"></div>
+              </div>
+            </div>
+
+            <div class="track-row">
+              <div class="track-label">
+                <span>overshoot</span>
+                <span>0.34, 1.56, 0.64, 1</span>
+              </div>
+              <div class="track-rail">
+                <div class="puck puck--overshoot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button id="bezier-run" class="btn btn--primary" type="button">
+            Перемістити маркери
+          </button>
+        </div>
+      </article>
+
+      <!-- Картка 2: @keyframes -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>2. Циклічні @keyframes</h2>
+            <p>Орбіта та пульсація з керуванням через CSS-змінні</p>
+          </div>
+          <span class="tag">@keyframes</span>
+        </div>
+
+        <div class="stage orbit-stage">
+          <div class="orbit-box" aria-hidden="true">
+            <div class="orbit-pulse"></div>
+            <div class="orbit-ring">
+              <div class="orbit-dot"></div>
+            </div>
+            <div class="orbit-core"></div>
+          </div>
+        </div>
+
+        <div class="card-actions" role="group" aria-label="Швидкість keyframe-анімації">
+          <button class="btn js-speed-btn" type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+          <button class="btn js-speed-btn" type="button" data-speed="1" aria-pressed="true">1×</button>
+          <button class="btn js-speed-btn" type="button" data-speed="2" aria-pressed="false">2×</button>
+        </div>
+      </article>
+
+      <!-- Картка 3: переходи станів -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>3. Переходи станів</h2>
+            <p>Плавна зміна кольору, висоти, рамки та прогресу</p>
+          </div>
+          <span class="tag">state</span>
+        </div>
+
+        <div class="stage">
+          <div id="state-box" class="state-box" data-state="idle">
+            <div class="state-header">
+              <strong>Статус модуля</strong>
+              <span class="state-badge">
+                <span class="state-dot" aria-hidden="true"></span>
+                <span id="state-label">Очікування</span>
+              </span>
+            </div>
+            <div class="state-meter" aria-hidden="true">
+              <div class="state-meter-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions" role="group" aria-label="Вибір стану картки">
+          <button class="btn js-state-btn" type="button" data-target-state="idle" aria-pressed="true">Очікування</button>
+          <button class="btn js-state-btn" type="button" data-target-state="active" aria-pressed="false">Активний</button>
+          <button class="btn js-state-btn" type="button" data-target-state="done" aria-pressed="false">Готово</button>
+        </div>
+      </article>
+
+      <!-- Картка 4: JS-анімація -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>4. JS-анімація (rAF + WAAPI)</h2>
+            <p>Покадровий маятник із паузою без стрибка часу</p>
+          </div>
+          <span class="tag">JS API</span>
+        </div>
+
+        <div class="stage js-stage">
+          <div id="js-track" class="js-track">
+            <div id="js-runner" class="js-runner"></div>
+          </div>
+          <div class="js-readout">
+            <span id="js-progress">прогрес: 0.00</span>
+            <span id="js-fps">стан: active</span>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button id="js-pulse-btn" class="btn btn--primary" type="button">
+            Імпульс (WAAPI)
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Семантичний HTML5 · CSS Grid · Custom Properties · Vanilla JS</span>
+      <span>Підказка: системний параметр <code>prefers-reduced-motion</code> відстежується автоматично</span>
+    </div>
+  </footer>
+
+  <!-- Кутовий журнал останніх 5 дій -->
+  <aside class="event-log" aria-label="Журнал подій" aria-live="polite">
+    <div class="event-log-head">
+      <span>Журнал подій</span>
+      <span>останні 5</span>
+    </div>
+    <ol id="event-log-list" class="event-log-list"></ol>
+  </aside>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const root = document.documentElement;
+      const logListEl = document.getElementById("event-log-list");
+      const themeBtn = document.getElementById("toggle-theme");
+      const motionBtn = document.getElementById("toggle-motion");
+      const reducedPill = document.getElementById("reduced-motion-status");
+      const jsFpsEl = document.getElementById("js-fps");
+
+      let isPaused = false;
+
+      // Зберігаємо щонайбільше 5 останніх записів журналу
+      const MAX_LOG_ITEMS = 5;
+      const logEntries = [];
+
+      /**
+       * Додає запис у кутовий журнал і перемальовує список (макс. 5 дій).
+       */
+      function addLog(message) {
+        const now = new Date();
+        const time = now.toLocaleTimeString("uk-UA", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+
+        logEntries.unshift({ message, time });
+        if (logEntries.length > MAX_LOG_ITEMS) {
+          logEntries.length = MAX_LOG_ITEMS;
+        }
+
+        logListEl.textContent = "";
+        for (const entry of logEntries) {
+          const li = document.createElement("li");
+          li.className = "event-log-item";
+
+          const msgSpan = document.createElement("span");
+          msgSpan.className = "event-log-msg";
+          msgSpan.textContent = entry.message;
+
+          const timeSpan = document.createElement("span");
+          timeSpan.className = "event-log-time";
+          timeSpan.textContent = entry.time;
+
+          li.append(msgSpan, timeSpan);
+          logListEl.appendChild(li);
+        }
+      }
+
+      // ========================================================================
+      // 1. Відстеження prefers-reduced-motion
+      // ========================================================================
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function syncReducedMotion(logChange = false) {
+        const isReduced = reducedMotionQuery.matches;
+        reducedPill.dataset.reduced = String(isReduced);
+        reducedPill.textContent = isReduced ? "reduced-motion: on" : "reduced-motion: off";
+        updateJsReadoutState();
+        if (logChange) {
+          addLog(isReduced ? "Система: reduced-motion увімк." : "Система: reduced-motion вимк.");
+        }
+      }
+
+      syncReducedMotion(false);
+      reducedMotionQuery.addEventListener("change", () => syncReducedMotion(true));
+
+      // ========================================================================
+      // 2. Перемикач теми light / dark
+      // ========================================================================
+      const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        root.dataset.theme = theme;
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.textContent = isDark ? "Світла тема" : "Темна тема";
+      }
+
+      applyTheme(colorSchemeQuery.matches ? "dark" : "light");
+
+      themeBtn.addEventListener("click", () => {
+        const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+        applyTheme(nextTheme);
+        addLog(`Тема: ${nextTheme === "dark" ? "темна" : "світла"}`);
+      });
+
+      // ========================================================================
+      // 3. Глобальний запуск / пауза анімацій (CSS + WAAPI + rAF)
+      // ========================================================================
+      function setAnimationsPaused(paused) {
+        isPaused = paused;
+        root.dataset.paused = String(paused);
+        motionBtn.setAttribute("aria-pressed", String(paused));
+        motionBtn.textContent = paused ? "Продовжити анімації" : "Пауза анімацій";
+
+        // Призупиняємо або відновлюємо активні Web Animations (включно з WAAPI/transitions)
+        for (const anim of document.getAnimations()) {
+          if (paused) {
+            anim.pause();
+          } else {
+            anim.play();
+          }
+        }
+
+        updateJsReadoutState();
+        addLog(paused ? "Анімації призупинено" : "Анімації запущено");
+      }
+
+      motionBtn.addEventListener("click", () => {
+        setAnimationsPaused(!isPaused);
+      });
+
+      // ========================================================================
+      // 4. Картка 1: cubic-bezier порівняння
+      // ========================================================================
+      const bezierStage = document.getElementById("bezier-stage");
+      const bezierBtn = document.getElementById("bezier-run");
+      const overshootPuck = bezierStage.querySelector(".puck--overshoot");
+
+      bezierBtn.addEventListener("click", () => {
+        const nextRace = bezierStage.dataset.race === "end" ? "start" : "end";
+        bezierStage.dataset.race = nextRace;
+        addLog(`Безьє: рух до "${nextRace === "end" ? "фінішу" : "старту"}"`);
+      });
+
+      overshootPuck.addEventListener("transitionend", () => {
+        addLog("Безьє: перехід завершено");
+      });
+
+      // ========================================================================
+      // 5. Картка 2: швидкість @keyframes
+      // ========================================================================
+      const speedButtons = document.querySelectorAll(".js-speed-btn");
+
+      speedButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const speed = btn.dataset.speed;
+          root.style.setProperty("--keyframe-speed", speed);
+          speedButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          addLog(`Keyframes: швидкість ${speed}×`);
+        });
+      });
+
+      // ========================================================================
+      // 6. Картка 3: переходи станів
+      // ========================================================================
+      const stateBox = document.getElementById("state-box");
+      const stateLabel = document.getElementById("state-label");
+      const stateButtons = document.querySelectorAll(".js-state-btn");
+      const stateTitles = {
+        idle: "Очікування",
+        active: "Активний",
+        done: "Готово"
+      };
+
+      stateButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.targetState;
+          stateBox.dataset.state = target;
+          stateLabel.textContent = stateTitles[target];
+          stateButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          addLog(`Стан модуля: ${stateTitles[target]}`);
+        });
+      });
+
+      // ========================================================================
+      // 7. Картка 4: JS-анімація (requestAnimationFrame + Web Animations API)
+      // ========================================================================
+      const jsTrack = document.getElementById("js-track");
+      const jsRunner = document.getElementById("js-runner");
+      const jsProgressEl = document.getElementById("js-progress");
+      const jsPulseBtn = document.getElementById("js-pulse-btn");
+
+      let elapsedMs = 0;
+      let lastTimestamp = null;
+      const CYCLE_MS = 2400;
+
+      function updateJsReadoutState() {
+        if (reducedMotionQuery.matches) {
+          jsFpsEl.textContent = "стан: reduced";
+        } else {
+          jsFpsEl.textContent = isPaused ? "стан: paused" : "стан: running";
+        }
+      }
+
+      function tick(timestamp) {
+        if (lastTimestamp === null) {
+          lastTimestamp = timestamp;
+        }
+        const delta = timestamp - lastTimestamp;
+        lastTimestamp = timestamp;
+
+        if (!isPaused && !reducedMotionQuery.matches) {
+          elapsedMs = (elapsedMs + delta) % CYCLE_MS;
+          const phase = (elapsedMs / CYCLE_MS) * Math.PI * 2;
+          // Плавна синусоїда в діапазоні [0, 1]
+          const progress = (1 - Math.cos(phase)) * 0.5;
+          const travel = Math.max(0, jsTrack.clientWidth - jsRunner.offsetWidth - 12);
+          jsRunner.style.transform = `translateX(${(progress * travel).toFixed(2)}px)`;
+          jsProgressEl.textContent = `прогрес: ${progress.toFixed(2)}`;
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      updateJsReadoutState();
+      requestAnimationFrame(tick);
+
+      jsPulseBtn.addEventListener("click", () => {
+        if (reducedMotionQuery.matches) {
+          addLog("JS WAAPI: пропущено (reduced)");
+          return;
+        }
+
+        const anim = jsRunner.animate(
+          [
+            { filter: "brightness(1)", boxShadow: "0 0 0 0 var(--accent-soft)" },
+            { filter: "brightness(1.25)", boxShadow: "0 0 0 10px transparent" },
+            { filter: "brightness(1)", boxShadow: "0 0 0 0 transparent" }
+          ],
+          {
+            duration: 520,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        );
+
+        if (isPaused) {
+          anim.pause();
+        }
+        addLog("JS WAAPI: запущено імпульс");
+      });
+
+      // Початковий запис у журналі
+      addLog("Стенд ініціалізовано");
+    })();
+  </script>
+</body>
+</html>
